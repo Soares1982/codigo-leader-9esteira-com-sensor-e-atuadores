@@ -1,0 +1,91 @@
+NETWORK 1 - PARTIDA E PARADA DO SISTEMA
+|                                                                    |
+|    I0.4           M0.0          I0.5                               |
+|----| |--------+----( )----------| |-------------------------------|
+|                |                                                   |
+|    M0.0        |                                                   |
+|----| |---------+                                                   |
+|                                                                    |
+Descrição: Circuito de selo (latch) para ligar sistema com botão Start
+e desligar com Stop. M0.0 fica retida enquanto sistema está ativo.
+
+
+NETWORK 2 - INDICADOR DE SISTEMA LIGADO
+|                                                                    |
+|    M0.0                                                            |
+|----| |--------------------( Q0.3 )---------------------------------|
+|                                                                    |
+Descrição: Acende lâmpada indicadora quando sistema está operacional.
+
+
+NETWORK 3 - CONTROLE DO MOTOR DA ESTEIRA
+|                                                                    |
+|    M0.0         M0.1                                               |
+|----| |---------| |-------------------( Q0.0 )--------------------|
+|                                                                    |
+Descrição: Motor funciona quando sistema está ativo E não há ciclo
+de ejeção em andamento. Isso evita que novas cargas cheguem durante ejeção.
+
+
+NETWORK 4 - DETECÇÃO DE CARGA NA POSIÇÃO DE EJEÇÃO
+|                                                                    |
+|    I0.1         M0.0         M0.1                                  |
+|----| |---------| |---------| |------------( M0.2 )---------------|
+|                                                                    |
+Descrição: Detecta carga na posição correta quando sistema está ativo
+e NÃO há ciclo em andamento (evita dupla detecção).
+
+
+NETWORK 5 - INÍCIO DO CICLO DE EJEÇÃO
+|                                                                    |
+|    M0.2         I0.2                                               |
+|----| |---------| |--------------------( M0.1 )------------------|
+|                                                                    |
+Descrição: Inicia ciclo de ejeção quando carga detectada E atuador
+está recuado (segurança de posição inicial confirmada).
+
+
+NETWORK 6 - AVANÇO DO ATUADOR
+|                                                                    |
+|    M0.1         I0.3                                               |
+|----| |---------| |--------------------( Q0.1 )------------------|
+|                             |                                      |
+|                             +----------( T1 )---------------------|
+|                                        TON                         |
+|                                        PT: 1.5s                    |
+|                                                                    |
+Descrição: Avança atuador durante ciclo E enquanto não atingiu
+posição avançada. Timer T1 garante tempo mínimo de avanço (1,5s).
+
+
+NETWORK 7 - RECUO DO ATUADOR
+|                                                                    |
+|    I0.3         T1           I0.2                                  |
+|----| |---------| |---------| |------------( Q0.2 )---------------|
+|                             |                                      |
+|                             +----------( T2 )---------------------|
+|                                        TON                         |
+|                                        PT: 0.5s                    |
+|                                                                    |
+Descrição: Quando atuador atinge posição avançada E timer T1 completou,
+inicia recuo até retornar à posição inicial. T2 dá estabilização.
+
+
+NETWORK 8 - RESET DO CICLO DE EJEÇÃO
+|                                                                    |
+|    I0.2         T2                                                 |
+|----| |---------| |-----------------( R )-------------------------|
+|                                     M0.1                           |
+|                                     M0.2                           |
+|                                                                    |
+Descrição: Quando atuador retornou E timer T2 completou, reseta
+flags de ciclo. Sistema volta a aceitar novas cargas.
+
+
+NETWORK 9 - INTERTRAVAMENTO DE SEGURANÇA
+|                                                                    |
+|    Q0.1         Q0.2                                               |
+|----| |---------| |-------------------( ALARM )------------------|
+|                                                                    |
+Descrição: Alarme de segurança - NUNCA deve haver comando simultâneo
+de avanço E recuo. Indica falha grave no programa ou hardware.
